@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebSocket Client</title>
+</head>
+<body>
+      <h2>Client WebSocket</h2>
+
+  <!-- Input pesan -->
+  <input type="text" id="message" placeholder="Ketik pesan...">
+  <button onclick="sendMessage()">Kirim</button>
+
+  <!-- Kotak chat -->
+  <ul id="chat"></ul>
+
+  <script>
+    // Koneksi ke WebSocket server 
+    const ws = new WebSocket('ws://192.168.0.105:8080'); 
+    const chatBox = document.getElementById('chat'); 
+
+    ws.onopen = () => { 
+        addMessage("Terhubung ke server WebSocket", new Date().toLocaleTimeString()); 
+    }; 
+
+    ws.onmessage = (event) => { 
+        try {
+            // Parse pesan JSON dari server
+            const messageObj = JSON.parse(event.data); 
+            addMessage(messageObj.data, messageObj.timestamp);
+        } catch (e) {
+            // Tangani jika ada pesan non-JSON (jika ada)
+            addMessage(event.data, new Date().toLocaleTimeString());
+        }
+    }; 
+
+    function sendMessage() { 
+        const msg = document.getElementById("message").value; 
+        if (msg) { 
+            ws.send(msg); // Server akan memproses dan mem-broadcast
+            document.getElementById("message").value = ''; // Reset input 
+        } 
+    } 
+
+    // Modifikasi fungsi addMessage untuk menerima timestamp
+    function addMessage(msg, timestamp) { 
+        const li = document.createElement("li"); 
+        
+        // Cek jika pesan datang dari server (bukan pesan "Saya")
+        let formattedMsg;
+        if (msg.startsWith("Saya:")) {
+            formattedMsg = `${msg}`;
+        } else {
+            formattedMsg = `[${timestamp}] Server/Client: ${msg}`;
+        }
+
+        li.textContent = formattedMsg; 
+        chatBox.appendChild(li); 
+    } 
+</script>
+</body>
+</html>
